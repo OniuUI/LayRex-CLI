@@ -1,6 +1,6 @@
 <div align="center">
 
-![LayReX CLI — command-line toolkit for LayeredChat layer bundles](docs/assets/layrex-cli-hero.svg)
+![LayReX CLI — command-line toolkit for LayeredChat layer bundles](docs/assets/layrex-cli-hero.png)
 
 # LayReX **CLI**
 
