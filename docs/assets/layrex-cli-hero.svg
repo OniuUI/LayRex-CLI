@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 200" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">LayReX CLI</title>
+  <desc id="desc">Banner for the LayReX command-line tool: layer bundles, registry, and version pods.</desc>
+  <defs>
+    <linearGradient id="bgcli" x1="0" y1="0" x2="920" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0c1424"/>
+      <stop offset="0.5" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="accentcli" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <filter id="softglow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="920" height="200" rx="16" fill="url(#bgcli)"/>
+  <rect x="420" y="36" width="456" height="128" rx="12" stroke="#334155" stroke-width="1.5" fill="#020617" opacity="0.92"/>
+  <rect x="436" y="52" width="8" height="8" rx="2" fill="#ef4444"/>
+  <rect x="452" y="52" width="8" height="8" rx="2" fill="#eab308"/>
+  <rect x="468" y="52" width="8" height="8" rx="2" fill="#22c55e"/>
+  <text x="436" y="92" font-family="Consolas, ui-monospace, monospace" font-size="15" fill="#94a3b8">$ layrex layer validate ./bundle</text>
+  <text x="436" y="118" font-family="Consolas, ui-monospace, monospace" font-size="15" fill="#67e8f9">OK: bundle is valid.</text>
+  <text x="436" y="144" font-family="Consolas, ui-monospace, monospace" font-size="13" fill="#64748b">registry · stack · pack · push</text>
+  <text x="48" y="112" font-family="Segoe UI, ui-sans-serif, system-ui, sans-serif" font-size="40" font-weight="800" fill="#f8fafc" letter-spacing="-0.03em">LayReX</text>
+  <text x="48" y="150" font-family="Segoe UI, ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="url(#accentcli)" letter-spacing="0.12em">CLI</text>
+  <text x="48" y="178" font-family="Segoe UI, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500" fill="#64748b">Command-line toolkit for LayeredChat layer bundles</text>
+  <rect x="48" y="122" width="88" height="4" rx="2" fill="url(#accentcli)" opacity="0.95" filter="url(#softglow)"/>
+  <g opacity="0.5" transform="translate(260 48)">
+    <rect x="0" y="56" width="100" height="22" rx="6" fill="#1e293b"/>
+    <rect x="10" y="34" width="100" height="22" rx="6" fill="#334155"/>
+    <rect x="20" y="12" width="100" height="22" rx="6" fill="url(#accentcli)" opacity="0.35"/>
+  </g>
+</svg>

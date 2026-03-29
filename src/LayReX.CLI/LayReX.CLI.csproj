@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LayReX.CLI</RootNamespace>
+    <AssemblyName>layrex</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>layrex</ToolCommandName>
+    <PackageId>LayReX.CLI</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Official command-line tool for LayReX: validate, pack, and publish LayeredChat orchestration layer bundles and interact with the optional layer registry.</Description>
+    <Authors>OniuUI and contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/OniuUI/LayReX-CLI</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/OniuUI/LayReX-CLI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>layrex;layeredchat;llm;orchestration;cli;dotnet-tool</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\LayeredChat\src\Core\LayeredChat.Core\LayeredChat.Core.csproj" />
+    <ProjectReference Include="..\..\..\LayeredChat\src\ControlPlane\LayReX.ControlPlane.Client\LayReX.ControlPlane.Client.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+artifacts/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.DotSettings.user
+
+.idea/
+*.iml
+
+.DS_Store
+Thumbs.db
