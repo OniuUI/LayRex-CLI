@@ -29,10 +29,18 @@
 | Discover what is on the registry | `layrex layer list`, `layrex layer versions`, `layrex layer pull` |
 | Inspect local stacks | `layrex stack list`, `stack show`, `stack pin` |
 | Confirm the registry is up | `layrex registry ping` (same registry default) |
-| Run the version pod locally | `layrex pod run` prints Docker / Compose hints |
+| Install CLI + LayReX sources for pod | `layrex install` — shallow-clones [LayReX](https://github.com/OniuUI/LayReX) under your profile, then installs latest **LayReX.CLI** from NuGet.org (needs **git** + **dotnet** on PATH) |
+| Update CLI + LayReX cache | `layrex update` — `dotnet tool update -g LayReX.CLI`, then `git pull` on that cache |
+| Run the version pod locally | `layrex pod start` runs `docker compose up -d` from your LayeredChat root; `layrex pod run` still prints manual Docker hints |
 | See if the version host is up | `layrex pod status` → `GET /health` (default `http://localhost:8088/`) |
 
 The CLI **does not** embed domain prompts or tenant logic; it manipulates **files** and **HTTP** only. Product behavior stays in your application and in [LayeredChat.Core](https://www.nuget.org/packages/LayeredChat.Core).
+
+### How connectivity works (ports and paths)
+
+This tool is a **thin client**: optional services (layer **registry**, **version host**) are separate processes. Defaults such as `http://localhost:5050/` and `http://localhost:8088/` match typical local `dotnet run` ports from the LayReX repo—they are not a hidden embedded server. Override them with **`-s`** / **`-u`** or **`LAYREX_REGISTRY`**, **`LAYEREDCHAT_VERSION_HOST`**, etc., when your stack runs elsewhere. Commands like **`layrex layer list`** call HTTP APIs; if nothing listens, you get a clear error and a pointer to **`layrex registry ping`**. File-based commands (**validate**, **pack**, **stack**) only need paths on disk.
+
+Bootstrap without a monorepo: **`layrex install`** syncs LayReX from GitHub into a fixed cache (for example `%LOCALAPPDATA%\LayReX\upstream` on Windows) and installs the latest **LayReX.CLI** from NuGet.org. **`layrex update`** updates both the global tool and that cache so **`layrex pod start`** can resolve `deploy/version-pod` without **`LAYEREDCHAT_REPO`**, unless you point the env var at another checkout.
 
 ---
 
@@ -94,13 +102,14 @@ Run `just` with no arguments to list recipes.
 See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full map. In short:
 
 - `src/LayReX.CLI/` — tool project (`Program.cs`, `LayReX.CLI.csproj`)  
-- `src/LayReX.CLI/App/` — command routing and help  
+- `src/LayReX.CLI/App/` — argv dispatch (`CommandLineApp`), help (`CliHelp`)  
+- `src/LayReX.CLI/Bootstrap/` — `install` / `update` (NuGet tool + GitHub sync for LayReX)  
 - `src/LayReX.CLI/Bundles/` — validate, pack, push  
 - `src/LayReX.CLI/Layers/` — scaffold and local `layer.json` display  
 - `src/LayReX.CLI/Stack/` — `stack.json` helpers  
 - `src/LayReX.CLI/Registry/` — base URL resolution  
 - `src/LayReX.CLI/Defaults/` — bundle and default artifact paths  
-- `src/LayReX.CLI/Pod/` — version-host hints  
+- `src/LayReX.CLI/Pod/` — `pod` handler, compose, hints, pod base URL, health check  
 - `docs/` — architecture + README assets  
 
 ---
@@ -112,6 +121,7 @@ See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full map. In short:
 | `LAYREX_REGISTRY` or `LAYREX_SERVER` | Registry base URL when `-s` is omitted (overrides the built-in default below) |
 | `LAYREX_BUNDLE` or `LAYEREDCHAT_LAYER_BUNDLE_ROOT` | Bundle root when a command omits `<bundlePath>` |
 | `LAYREX_VERSION_POD`, `LAYREX_POD`, or `LAYEREDCHAT_VERSION_HOST` | Version host base URL when `pod status` omits `-u` |
+| `LAYEREDCHAT_REPO` or `LAYREX_REPO` | Overrides the LayReX root used for `pod start` / `pod stop` (otherwise: `layrex install` cache, monorepo `libs/LayeredChat`, or cwd walk-up) |
 
 ---
 
@@ -122,7 +132,7 @@ The **version host pod** only serves HTTP; it does not tell your laptop where th
 | Default | Behavior |
 |--------|----------|
 | **Registry URL** | If `LAYREX_REGISTRY` / `LAYREX_SERVER` and `-s` are all unset, commands use **`http://localhost:5050/`** (same port as a typical local **LayeredChat.ControlPlane** `dotnet run`). Override with env or `-s` when the registry runs elsewhere. |
-| **Version host (pod)** | `layrex pod status` calls **`GET /health`** on the [VersionHost sample](https://github.com/OniuUI/LayReX/tree/main/samples/VersionHost). Default base **`http://localhost:8088/`** matches **`deploy/version-pod/docker-compose.yml`** (host **8088** → container **8080**). Override with **`-u`**, **`LAYREX_VERSION_POD`**, **`LAYREX_POD`**, or **`LAYEREDCHAT_VERSION_HOST`**. |
+| **Version host (pod)** | Start the stack with **`layrex pod start`** (Docker required). Then **`layrex pod status`** calls **`GET /health`**. Default base **`http://localhost:8088/`** matches **`deploy/version-pod/docker-compose.yml`** (host **8088** → container **8080**). Stop with **`layrex pod stop`**. Override URL with **`-u`**, **`LAYREX_VERSION_POD`**, **`LAYREX_POD`**, or **`LAYEREDCHAT_VERSION_HOST`**. |
 | **Bundle directory** | If you omit the bundle path: use **`LAYREX_BUNDLE`** or **`LAYEREDCHAT_LAYER_BUNDLE_ROOT`** if set, otherwise walk **up from the current directory** until a **`stack.json`** is found (works from inside `layers/...` or the bundle root). |
 | **`layer pack`** | Omit **`-o`** → writes **`<bundleFolderName>.zip`** in the current directory. |
 | **`layer pull`** | Omit **`-o`** → writes **`./layers/<layerId>/<version>/layer.json`**. |
@@ -136,6 +146,8 @@ Use explicit paths and **`-s`** when you need something non-standard.
 ## Command reference
 
 ```text
+layrex install
+layrex update
 layrex layer validate [<bundlePath>]
 layrex layer init -o <dir> --layer-id <id> --version <semver>
 layrex layer pack [<bundlePath>] [-o <zipPath>]
@@ -147,7 +159,7 @@ layrex layer show <layerId> <version> [<bundlePath>]
 layrex stack list|show [<bundlePath>]
 layrex stack pin [<bundlePath>] [-o <file>]
 layrex registry ping [-s <url>]
-layrex pod run
+layrex pod start | stop | run
 layrex pod status [-u <versionHostBaseUrl>]
 ```
 
@@ -180,4 +192,4 @@ MIT — see **[LICENSE](LICENSE)**.
 
 - **[LayReX (LayeredChat)](https://github.com/OniuUI/LayReX)** — orchestration library, version host, control plane source  
 - **[Layers roadmap](https://github.com/OniuUI/LayReX/blob/main/docs/ROADMAP_LAYERS_AND_CLI.md)** — how layers, CLI, and registry fit together  
-"# LayRex-CLI" 
+

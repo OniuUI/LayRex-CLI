@@ -35,6 +35,18 @@ internal static class PodStatusCommand
         {
             Console.Error.WriteLine($"Version host unreachable at {podBase}");
             Console.Error.WriteLine(ex.Message);
+            var msg = ex.Message;
+            if (msg.Contains("refused", StringComparison.OrdinalIgnoreCase)
+                || msg.Contains("actively refused", StringComparison.OrdinalIgnoreCase)
+                || msg.Contains("No connection could be made", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Error.WriteLine();
+                Console.Error.WriteLine(
+                    "Nothing is listening on that port yet. From your machine, run: layrex pod start");
+                Console.Error.WriteLine(
+                    "(LayReX CLI looks for LayeredChat at LAYEREDCHAT_REPO or under ./libs/LayeredChat from your cwd.)");
+            }
+
             return 1;
         }
     }

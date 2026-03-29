@@ -7,13 +7,14 @@ This repository ships a single **.NET 9** console application published as a **g
 | Path | Purpose |
 |------|---------|
 | `src/LayReX.CLI/` | Tool project (`LayReX.CLI.csproj`, entry point) |
-| `src/LayReX.CLI/App/` | Command routing, help text, orchestration of subcommands |
+| `src/LayReX.CLI/App/` | Thin argv dispatch (`CommandLineApp`), help text (`CliHelp`) |
+| `src/LayReX.CLI/Bootstrap/` | `install` / `update`: NuGet latest `LayReX.CLI` + git shallow clone / pull of LayReX into local app data (`LayReXUpstreamSync`, `NuGetLatestPackageVersion`, `SelfToolCommandHandler`, `LayReXDistributionConstants`) |
 | `src/LayReX.CLI/Bundles/` | Validate, zip pack, push bundle stacks to the registry |
-| `src/LayReX.CLI/Layers/` | Scaffold new layers; show local `layer.json` |
-| `src/LayReX.CLI/Stack/` | Read and export `stack.json` for a bundle directory |
-| `src/LayReX.CLI/Registry/` | Resolve registry base URL (`-s` / env / default `http://localhost:5050/`) |
+| `src/LayReX.CLI/Layers/` | Subcommand routing (`LayerCommandHandler`); bundle CLI (`LayerBundleCli`); registry HTTP CLI (`LayerRegistryCli`); scaffold (`LayerInit`); local `layer.json` display (`LayerLocalCommands`) |
+| `src/LayReX.CLI/Stack/` | `stack.json` IO (`StackCommands`); argv parsing (`StackCommandHandler`) |
+| `src/LayReX.CLI/Registry/` | Base URL resolution (`RegistryUriHelper`); `registry ping` (`RegistryCommandHandler`); connection hints (`RegistryConnectionHints`) |
 | `src/LayReX.CLI/Defaults/` | Resolve bundle root (`stack.json` walk-up, env) and default zip / pull / pin paths |
-| `src/LayReX.CLI/Pod/` | Version-host hints (`pod run`), base URL resolution (`PodUriHelper`), `GET /health` (`pod status`) |
+| `src/LayReX.CLI/Pod/` | `pod` dispatch (`PodCommandHandler`); compose (`PodComposeCommand`); repo root (`LayeredChatRepoLocator`, env / install cache / monorepo / walk-up); hints (`PodRunPrinter`); base URL (`PodUriHelper`); health (`PodStatusCommand`) |
 | `docs/` | Architecture (this file), assets for the README |
 | `justfile` | Optional [just](https://github.com/casey/just) recipes for build, pack, smoke checks |
 
@@ -28,20 +29,23 @@ Project references use **relative paths** to a sibling `LayeredChat` tree (`../L
 
 ```text
 Program.cs
-  -> App/CommandLineApp.Parse and dispatch
-       -> Bundles/*   (validate, pack, push)
-       -> Layers/*    (init, show local)
-       -> Defaults/*    (bundle path, default zip / pull / pin targets)
-       -> Registry/* + ControlPlane client (list, versions, pull, registry ping)
-       -> Stack/*     (list, show, pin)
-       -> Pod/*       (pod run hints, pod status -> GET /health)
+  -> App/CommandLineApp  (top-level command word only)
+       -> Bootstrap/SelfToolCommandHandler  (install, update: dotnet tool + LayReXUpstreamSync)
+       -> Pod/PodCommandHandler
+       -> Registry/RegistryCommandHandler  (ping)
+       -> Stack/StackCommandHandler  -> StackCommands
+       -> Layers/LayerCommandHandler
+            -> LayerBundleCli  (validate, init, pack, push, show) + Bundles/* + LayerInit + LayerLocalCommands
+            -> LayerRegistryCli  (list, versions, pull) + LayReX.ControlPlane.Client
+       -> Defaults/*  (bundle path, default zip / pull / pin targets; used from handlers)
+       -> Registry/RegistryUriHelper  (-s / env / default URL)
 ```
 
 No business domains (tenants, prompts, connectors with secrets) live in this tool: it manipulates **files** and **registry HTTP** only.
 
 ## Extension guidelines
 
-- Keep new subcommands in **App** with implementation in the folder that matches the concern.
+- Add a **handler** next to the concern (`Pod/`, `Stack/`, `Layers/`, `Registry/`) and wire it from `CommandLineApp` with one branch; keep `App/` limited to dispatch and help.
 - Prefer reusing **LayeredChat.Core** types for JSON so the CLI stays aligned with [LAYER_PACKAGE_FORMAT.md](https://github.com/OniuUI/LayReX/blob/main/docs/LAYER_PACKAGE_FORMAT.md) in the main repo.
 - Registry API changes should be mirrored in **LayReX.ControlPlane.Client** first, then thin wrappers here.
 
